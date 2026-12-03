@@ -122,6 +122,6 @@ class ConfigureProxyAclCommand extends Command
 
   public function dirWithinProjectDir(string $dir): bool
   {
-    return Path::isBasePath($dir, $this->projectDir);
+    return Path::isBasePath($this->projectDir, $dir);
   }
 }
