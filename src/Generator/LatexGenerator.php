@@ -209,7 +209,7 @@ class LatexGenerator implements LatexGeneratorInterface
     $output = false;
 
     // Create context for the current run
-    $context = new CompilerContext($pdfFileInfo->directory, $baseName, $pdflatexArgs, $options->timeout);
+    $context = new CompilerContext($pdfFileInfo->directory, $baseName, $pdflatexArgs, $options);
 
     // Compile until all references are solved or three times is reached
     while ($compile && $count < 3) {

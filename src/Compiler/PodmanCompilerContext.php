@@ -2,6 +2,7 @@
 
 namespace Bobv\LatexBundle\Compiler;
 
+use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
 
 final readonly class PodmanCompilerContext
@@ -18,15 +19,28 @@ final readonly class PodmanCompilerContext
       $context->workingDirectory => $context->workingDirectory,
     ];
 
+    foreach ($context->generatorOptions->forcedPodmanProxyBinds as $forcedPodmanProxyBind) {
+      $binds[$forcedPodmanProxyBind] = $forcedPodmanProxyBind;
+    }
+
     // Determine the symlinks
     foreach ((new Finder())->in($context->workingDirectory) as $fileOrDir) {
       if (!$fileOrDir->isLink()) {
         continue;
       }
 
-      if ($realPath = $fileOrDir->getRealPath()) {
-        $binds[$realPath] = $realPath;
+      if (!$realPath = $fileOrDir->getRealPath()) {
+        continue;
       }
+
+      foreach ($context->generatorOptions->forcedPodmanProxyBinds as $forcedPodmanProxyBind) {
+        if (Path::isBasePath($forcedPodmanProxyBind, $realPath)) {
+          // Skip this bind, as it is already covered by a forced bind
+          continue 2;
+        }
+      }
+
+      $binds[$realPath] = $realPath;
     }
 
     $this->volumeBinds = $binds;

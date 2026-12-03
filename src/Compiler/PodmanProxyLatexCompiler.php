@@ -61,7 +61,7 @@ final readonly class PodmanProxyLatexCompiler implements LatexCompilerInterface
     }
 
     try {
-      $fp = fsockopen($this->podmanProxySock, -1, $errorCode, $errorMessage, $context->timeout);
+      $fp = fsockopen($this->podmanProxySock, -1, $errorCode, $errorMessage, $context->generatorOptions->timeout);
       if (!$fp) {
         throw new LatexProxyException('Failed to connect to podman proxy service');
       }
