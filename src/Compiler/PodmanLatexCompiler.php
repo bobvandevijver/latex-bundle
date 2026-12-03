@@ -69,7 +69,7 @@ final readonly class PodmanLatexCompiler implements LatexCompilerInterface
 
     $process = Process::fromShellCommandline($commandLine);
 
-    $process->setTimeout($context->timeout);
+    $process->setTimeout($context->generatorOptions->timeout);
     $process->run();
 
     return LatexCompilerResult::fromProcess($process);
