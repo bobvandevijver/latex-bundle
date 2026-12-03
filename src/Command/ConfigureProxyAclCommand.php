@@ -91,10 +91,10 @@ class ConfigureProxyAclCommand extends Command
     try {
       $setAcl('rwX', $cacheBasePath, true);
 
-      $parentDir = dirname($cacheBasePath);
+      $parentDir = Path::getDirectory($cacheBasePath);
       while ($this->dirWithinProjectDir($parentDir)) {
         $setAcl('rX', $parentDir, false);
-        $parentDir = dirname($parentDir);
+        $parentDir = Path::getDirectory($parentDir);
       }
 
       foreach ($this->dependencyDirs as $dependencyDir) {
@@ -107,7 +107,7 @@ class ConfigureProxyAclCommand extends Command
         $recursive = true;
         while ($this->dirWithinProjectDir($dependencyDir) && $dependencyDir !== $this->projectDir) {
           $setAcl('rX', $dependencyDir, $recursive);
-          $dependencyDir = dirname($dependencyDir);
+          $dependencyDir = Path::getDirectory($dependencyDir);
           $recursive     = false;
         }
       }
@@ -122,6 +122,6 @@ class ConfigureProxyAclCommand extends Command
 
   public function dirWithinProjectDir(string $dir): bool
   {
-    return str_starts_with($dir, $this->projectDir);
+    return Path::isBasePath($dir, $this->projectDir);
   }
 }
