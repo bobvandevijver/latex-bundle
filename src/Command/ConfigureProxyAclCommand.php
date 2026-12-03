@@ -104,9 +104,11 @@ class ConfigureProxyAclCommand extends Command
           continue;
         }
 
+        $recursive = true;
         while ($this->dirWithinProjectDir($dependencyDir) && $dependencyDir !== $this->projectDir) {
-          $setAcl('rX', $dependencyDir, true);
+          $setAcl('rX', $dependencyDir, $recursive);
           $dependencyDir = dirname($dependencyDir);
+          $recursive     = false;
         }
       }
     } catch (Throwable $e) {
