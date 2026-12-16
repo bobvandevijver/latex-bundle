@@ -67,13 +67,16 @@ class ConfigureProxyAclCommand extends Command
     $setAcl = function (
       string $rights,
       string $directory,
-      bool $recursive,
+      bool $parent,
     ) use ($sfStyle, $outputOnly, $dryRun, $user) {
-      $recursive = $recursive ? 'R' : '';
+      $recursive = $parent ? '' : 'R';
       $commands  = [
         ['setfacl', "-{$recursive}nm", "u:$user:$rights", $directory],
-        ['setfacl', "-d{$recursive}nm", "u:$user:$rights", $directory],
       ];
+
+      if (!$parent) {
+        $commands[] = ['setfacl', '-dRnm', "u:$user:$rights", $directory];
+      }
 
       foreach ($commands as $command) {
         $stringifiedCommand = implode(' ', $command);
@@ -89,11 +92,11 @@ class ConfigureProxyAclCommand extends Command
     };
 
     try {
-      $setAcl('rwX', $cacheBasePath, true);
+      $setAcl('rwX', $cacheBasePath, false);
 
       $parentDir = Path::getDirectory($cacheBasePath);
       while ($this->dirWithinProjectDir($parentDir)) {
-        $setAcl('rX', $parentDir, false);
+        $setAcl('rX', $parentDir, true);
         $parentDir = Path::getDirectory($parentDir);
       }
 
@@ -104,11 +107,11 @@ class ConfigureProxyAclCommand extends Command
           continue;
         }
 
-        $recursive = true;
+        $parent = false;
         while ($this->dirWithinProjectDir($dependencyDir) && $dependencyDir !== $this->projectDir) {
-          $setAcl('rX', $dependencyDir, $recursive);
+          $setAcl('rX', $dependencyDir, $parent);
           $dependencyDir = Path::getDirectory($dependencyDir);
-          $recursive     = false;
+          $parent        = true;
         }
       }
     } catch (Throwable $e) {
