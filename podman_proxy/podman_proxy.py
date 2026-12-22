@@ -132,11 +132,14 @@ def handle_client(conn, addr):
             result = subprocess.run(
                 podman_cmd,
                 capture_output=True,
-                text=True,
             )
+            # Decode container output as UTF-8 with replacement characters:
+            # output may contain raw non-UTF-8 bytes (e.g. 0xa7 from pdflatex
+            # terminal echo), which would otherwise raise UnicodeDecodeError
+            # inside communicate() and abort the request with status -1.
             response = {
-                "stdout": result.stdout.strip(),
-                "stderr": result.stderr.strip(),
+                "stdout": result.stdout.decode('utf-8', errors='replace').strip(),
+                "stderr": result.stderr.decode('utf-8', errors='replace').strip(),
                 "status": result.returncode
             }
             logging.info(f"Command finished with status {result.returncode}")
