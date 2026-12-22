@@ -179,12 +179,14 @@ class Parser
     $text = str_replace('Ç', '\\c{C}', $text);
     $text = str_replace('ș', '\\c{s}', $text);
     $text = str_replace('Ș', '\\c{S}', $text);
+    $text = str_replace('ş', '\\c{s}', $text);
+    $text = str_replace('Ş', '\\c{S}', $text);
+    $text = str_replace('ğ', '\\u{g}', $text);
+    $text = str_replace('Ğ', '\\u{G}', $text);
     $text = str_replace('ŭ', '\\u{u}', $text);
     $text = str_replace('Ŭ', '\\u{U}', $text);
     $text = str_replace('ă', '\\u{a}', $text);
     $text = str_replace('Ă', '\\u{A}', $text);
-    $text = str_replace('ă', '\\v{a}', $text);
-    $text = str_replace('Ă', '\\v{A}', $text);
     $text = str_replace('š', '\\v{s}', $text);
     $text = str_replace('Š', '\\v{S}', $text);
     $text = str_replace('Ø', '{\\O}', $text);
